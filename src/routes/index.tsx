@@ -16,16 +16,15 @@ const schema = z.object({
   emp: z.string().trim().min(1, "errEmp").max(20),
   plant: z.string().trim().min(1, "errPlant").max(10),
   role: z.string().min(1, "errGrade"),
-  level: z.string().min(1, "errLevel"),
   wing: z.string().min(1, "errWing"),
   pin: z.string().regex(/^\d{4}$/, "errPin"),
 });
 
 type Lang = "en" | "hi";
 const EN = {
-  sub: "Plant Monitor · Nagda", login: "Login", emp: "Employee ID", plant: "Plant Number", grade: "Role (Grade)", level: "Level", wing: "Wing",
+  sub: "Plant Monitor · Nagda", login: "Login", emp: "Employee ID", plant: "Plant Number", grade: "Role (Grade)", wing: "Wing",
   pin: "Password (4 digit)", captcha: "Captcha (case sensitive)", choose: "Select", footer: "© Grasim Industries Ltd.",
-  errEmp: "Enter Employee ID", errPlant: "Enter Plant Number", errGrade: "Select grade", errLevel: "Select level", errWing: "Select wing",
+  errEmp: "Enter Employee ID", errPlant: "Enter Plant Number", errGrade: "Select grade", errWing: "Select wing",
   errPin: "Password must be 4 digits", errInput: "Invalid input", errCaptcha: "Captcha is incorrect", demo: "Login is not connected yet (demo).",
   timeUp: "Time up! Form has been reset, please fill again.",
 };
@@ -33,16 +32,15 @@ type Dict = typeof EN;
 const T: Record<Lang, Dict> = {
   en: EN,
   hi: {
-    sub: "प्लांट मॉनिटर · नागदा", login: "लॉगिन", emp: "कर्मचारी आईडी", plant: "प्लांट नंबर", grade: "भूमिका (ग्रेड)", level: "लेवल", wing: "विंग",
+    sub: "प्लांट मॉनिटर · नागदा", login: "लॉगिन", emp: "कर्मचारी आईडी", plant: "प्लांट नंबर", grade: "भूमिका (ग्रेड)", wing: "विंग",
     pin: "पासवर्ड (4 अंक)", captcha: "कैप्चा (छोटे-बड़े अक्षर ध्यान दें)", choose: "चुनें", footer: "© ग्रासिम इंडस्ट्रीज लि.",
-    errEmp: "कर्मचारी आईडी डालें", errPlant: "प्लांट नंबर डालें", errGrade: "ग्रेड चुनें", errLevel: "लेवल चुनें", errWing: "विंग चुनें",
+    errEmp: "कर्मचारी आईडी डालें", errPlant: "प्लांट नंबर डालें", errGrade: "ग्रेड चुनें", errWing: "विंग चुनें",
     errPin: "पासवर्ड 4 अंकों का होना चाहिए", errInput: "गलत जानकारी", errCaptcha: "कैप्चा गलत है", demo: "लॉगिन अभी जुड़ा नहीं है (डेमो)।",
     timeUp: "समय खत्म! फॉर्म रीसेट हो गया, फिर से भरें।",
   },
 };
 
 const GRADES = ["Grade 1", "Grade 2", "Grade 3"];
-const LEVELS = ["31C", "32C", "41A", "18B", "27D", "05E"];
 const WINGS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
 const inputCls =
@@ -66,7 +64,7 @@ function makeCaptcha(): CapChar[] {
 function Index() {
   const [cap, setCap] = useState<CapChar[] | null>(null);
   const [left, setLeft] = useState(LOGIN_SECONDS);
-  const [form, setForm] = useState({ emp: "", plant: "", role: "", level: "", wing: "", pin: "", captcha: "" });
+  const [form, setForm] = useState({ emp: "", plant: "", role: "", wing: "", pin: "", captcha: "" });
   const [msg, setMsg] = useState("");
   const [lang, setLang] = useState<Lang>("en");
   const t = T[lang];
@@ -85,7 +83,7 @@ function Index() {
     if (left === 0) {
       setError(true);
       setMsg("timeUp");
-      setForm({ emp: "", plant: "", role: "", level: "", wing: "", pin: "", captcha: "" });
+      setForm({ emp: "", plant: "", role: "", wing: "", pin: "", captcha: "" });
       setCap(makeCaptcha());
       setLeft(LOGIN_SECONDS);
     }
@@ -150,22 +148,13 @@ function Index() {
             <label htmlFor="plant" className="text-sm font-medium text-slate-700">{t.plant}</label>
             <input id="plant" value={form.plant} onChange={set("plant")} maxLength={10} className={inputCls} />
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3">
             <div className="min-w-0 space-y-1">
               <label htmlFor="role" className="text-sm font-medium text-slate-700">{t.grade}</label>
               <select id="role" value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))} className={`${inputCls} bg-white`}>
                 <option value="">{t.choose}</option>
                 {GRADES.map((r) => (
                   <option key={r} value={r}>{lang === "hi" ? r.replace("Grade", "ग्रेड") : r}</option>
-                ))}
-              </select>
-            </div>
-            <div className="min-w-0 space-y-1">
-              <label htmlFor="level" className="text-sm font-medium text-slate-700">{t.level}</label>
-              <select id="level" value={form.level} onChange={(e) => setForm((f) => ({ ...f, level: e.target.value }))} className={`${inputCls} bg-white`}>
-                <option value="">{t.choose}</option>
-                {LEVELS.map((l) => (
-                  <option key={l} value={l}>{l}</option>
                 ))}
               </select>
             </div>
